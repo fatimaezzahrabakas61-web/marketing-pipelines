@@ -23,15 +23,22 @@ services:
       - "5434:5432"
 
   airflow:
-    image: apache/airflow:2.7.0
-    container_name: airflow
-    ports:
-      - "8080:8080"
-    command: standalone 
+   image: apache/airflow:2.7.0
+   container_name: airflow
+   ports:
+    - "8080:8080"
+   volumes:
+    - ./airflow/dags:/opt/airflow/dags
+    - ./transform:/opt/airflow/transform
+    - ./app:/opt/airflow/app
+   command: standalone
+   depends_on:
+    - warehouse_db
   streamlit_app:
     build: .
     volumes:
       - ./app:/app
     ports:
       - "8501:8501"
-    command: streamlit run app/main.py
+    command: ["streamlit", "run", "main.py", "--server.port=8501", "--server.address=0.0.0.0"]
+    

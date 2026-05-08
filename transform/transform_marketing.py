@@ -3,8 +3,7 @@ from sqlalchemy import create_engine , types
 from pathlib import Path
 import numpy as np
 
-DB_URL = "postgresql://postgres:postgres@localhost:5434/warehouse_db"
-
+DB_URL = "postgresql://postgres:postgres@warehouse_db:5432/warehouse_db"
 # ==============================
 # 1. CHARGEMENT DEPUIS POSTGRESQL (RAW)
 # ==============================
@@ -335,4 +334,13 @@ def pipeline_transform():
 # ==============================
 if __name__ == "__main__":
     df_final = pipeline_transform()
-    
+
+    import os
+
+    output_dir = "app/data/csv"
+    os.makedirs(output_dir, exist_ok=True)
+
+    output_path = f"{output_dir}/marketing_clean.csv"
+    df_final.to_csv(output_path, index=False)
+
+    print(f"CSV généré : {output_path}")
